@@ -5,6 +5,16 @@ branding:
   icon: 'package'
   color: 'blue'
 
+inputs:
+  package-path:
+    description: 'Path to package.json (relative to repo root). Useful for monorepos.'
+    required: false
+    default: 'package.json'
+  tag-prefix:
+    description: 'Tag prefix to scope alpha tag lookup. Useful for monorepos with per-app tags (e.g. "launcher-v", "web-v"). Defaults to "v".'
+    required: false
+    default: 'v'
+
 outputs:
   current_version:
     description: 'Current version from package.json'
@@ -28,12 +38,15 @@ runs:
       run: |
         set -euo pipefail
 
+        PACKAGE_PATH="${{ inputs.package-path }}"
+        TAG_PREFIX="${{ inputs.tag-prefix }}"
+
         # 读取当前 package.json 的版本号
-        CURRENT_VERSION=$(node -p "require('./package.json').version")
+        CURRENT_VERSION=$(node -p "require('./${PACKAGE_PATH}').version")
 
         # 自动递增 patch 版本号 (1.5.12 -> 1.5.13)
         NEXT_VERSION=$(node -p "
-          const v = require('./package.json').version.split('.');
+          const v = require('./${PACKAGE_PATH}').version.split('.');
           v[2] = parseInt(v[2]) + 1;
           v.join('.');
         ")
@@ -41,8 +54,8 @@ runs:
         # 确保获取所有标签
         git fetch --tags
 
-        # 查找当前版本已存在的 alpha 标签数量
-        EXISTING_ALPHAS=$(git tag -l "v${NEXT_VERSION}-alpha.*" | wc -l)
+        # 查找当前版本已存在的 alpha 标签数量（按 tag-prefix 过滤，避免 monorepo 跨 app 污染）
+        EXISTING_ALPHAS=$(git tag -l "${TAG_PREFIX}${NEXT_VERSION}-alpha.*" | wc -l)
 
         # 生成新的 alpha 编号（现有数量 + 1）
         ALPHA_NUMBER=$((EXISTING_ALPHAS + 1))
