@@ -5,6 +5,12 @@ branding:
   icon: 'package'
   color: 'blue'
 
+inputs:
+  package-path:
+    description: 'Path to package.json (relative to repo root). Useful for monorepos.'
+    required: false
+    default: 'package.json'
+
 outputs:
   current_version:
     description: 'Current version from package.json'
@@ -28,12 +34,14 @@ runs:
       run: |
         set -euo pipefail
 
+        PACKAGE_PATH="${{ inputs.package-path }}"
+
         # 读取当前 package.json 的版本号
-        CURRENT_VERSION=$(node -p "require('./package.json').version")
+        CURRENT_VERSION=$(node -p "require('./${PACKAGE_PATH}').version")
 
         # 自动递增 patch 版本号 (1.5.12 -> 1.5.13)
         NEXT_VERSION=$(node -p "
-          const v = require('./package.json').version.split('.');
+          const v = require('./${PACKAGE_PATH}').version.split('.');
           v[2] = parseInt(v[2]) + 1;
           v.join('.');
         ")

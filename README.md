@@ -27,6 +27,24 @@
     echo "Build 编号: ${{ steps.version.outputs.build_number }}"
 ```
 
+### Monorepo 用法
+
+在 monorepo 中，通过 `package-path` 指定目标应用的 `package.json` 路径：
+
+```yaml
+- name: Generate Release Version
+  id: version
+  uses: Liar0320/generate-release-version@v1.0.0
+  with:
+    package-path: apps/launcher/package.json
+```
+
+## 输入参数
+
+| 输入变量 | 说明 | 默认值 |
+| -------- | ---- | ------ |
+| `package-path` | `package.json` 相对于仓库根目录的路径，适用于 monorepo | `package.json` |
+
 ## 输出参数
 
 | 输出变量 | 说明 | 示例 |
