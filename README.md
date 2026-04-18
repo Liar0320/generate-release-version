@@ -29,7 +29,7 @@
 
 ### Monorepo 用法
 
-在 monorepo 中，通过 `package-path` 指定目标应用的 `package.json` 路径：
+在 monorepo 中，通过 `package-path` 指定目标应用的 `package.json` 路径，通过 `tag-prefix` 指定该应用的 tag 前缀，确保 alpha 编号计数不会被其他应用的 tag 污染：
 
 ```yaml
 - name: Generate Release Version
@@ -37,6 +37,7 @@
   uses: Liar0320/generate-release-version@v1.0.0
   with:
     package-path: apps/launcher/package.json
+    tag-prefix: launcher-v
 ```
 
 ## 输入参数
@@ -44,6 +45,7 @@
 | 输入变量 | 说明 | 默认值 |
 | -------- | ---- | ------ |
 | `package-path` | `package.json` 相对于仓库根目录的路径，适用于 monorepo | `package.json` |
+| `tag-prefix` | tag 前缀，用于过滤 alpha 标签计数，适用于 monorepo 中各 app 使用不同 tag 前缀的场景（如 `launcher-v`、`web-v`） | `v` |
 
 ## 输出参数
 
